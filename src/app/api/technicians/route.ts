@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbAll, dbGet, dbRun, Technician } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 import { v4 as uuidv4 } from "uuid";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const technicians = await dbAll<Technician>(
       "SELECT * FROM technicians ORDER BY first_name ASC"
     );
@@ -17,6 +21,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const body = await request.json();
 
     const { first_name, last_name, email, phone, service_area, notes } = body;

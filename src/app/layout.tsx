@@ -4,6 +4,9 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import { BUSINESS_EMAIL, BUSINESS_PHONE_E164 } from "@/lib/contact";
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 const SITE_NAME = "Seven Hills and Grill";
 const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://sevenhillsandgrill.com";
@@ -102,13 +105,12 @@ export default function RootLayout({
         name: SITE_NAME,
         description: SITE_DESCRIPTION,
         url: SITE_URL,
-        telephone: "+15135554745",
-        email: "info@sevenhillsandgrill.com",
+        ...(BUSINESS_PHONE_E164 ? { telephone: BUSINESS_PHONE_E164 } : {}),
+        email: BUSINESS_EMAIL,
         image: [OG_IMAGE],
         logo: `${SITE_URL}/icon-512.png`,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "123 Main St",
           addressLocality: "Cincinnati",
           addressRegion: "OH",
           postalCode: "45202",
@@ -294,8 +296,7 @@ export default function RootLayout({
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
-        {/* Replace G-XXXXXXXXXX with your real Google Analytics 4 measurement ID */}
-        <GoogleAnalytics gaId="G-XXXXXXXXXX" />
+        {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
       </body>
     </html>
   );

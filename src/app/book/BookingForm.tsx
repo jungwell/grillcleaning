@@ -38,7 +38,6 @@ export default function BookingForm({ services }: { services: Service[] }) {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
   const [bookingId, setBookingId] = useState("");
-  const [paymentLink, setPaymentLink] = useState("");
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
@@ -138,7 +137,6 @@ export default function BookingForm({ services }: { services: Service[] }) {
       if (!data) throw new Error("Empty response from server. Please try again.");
 
       setBookingId(data.id as string);
-      if (data.payment_token) setPaymentLink(`/pay/${data.payment_token}`);
       setSubmitted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -168,15 +166,8 @@ export default function BookingForm({ services }: { services: Service[] }) {
           <p className="text-sm text-gray-500">Time: <span className="text-gray-900">{form.booking_time}</span></p>
           <p className="text-sm text-gray-500">Total: <span className="text-gray-900 font-semibold">{selectedService ? formatPrice(selectedService.price_cents) : ""}</span></p>
         </div>
-        {paymentLink && (
-          <a href={paymentLink} className="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors mb-4">
-            Pay Online Now
-          </a>
-        )}
         <p className="text-sm text-gray-500 mb-6">
-          {paymentLink
-            ? "Pay online now or at the time of service. A technician will be assigned and you'll receive a reminder before your appointment."
-            : "A technician will be assigned and you'll receive a reminder before your appointment."}
+          Payment is collected at the time of service.
         </p>
         <a href="/" className="inline-block text-orange-500 font-semibold hover:text-orange-600 transition-colors">
           &larr; Return to Home

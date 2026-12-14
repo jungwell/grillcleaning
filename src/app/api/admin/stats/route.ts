@@ -1,8 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { dbGet, dbAll } from "@/lib/db";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const totalBookings = await dbGet<{ count: number }>("SELECT COUNT(*) as count FROM bookings");
 
     const pendingBookings = await dbGet<{ count: number }>(

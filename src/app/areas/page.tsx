@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_PHONE_HREF } from "@/lib/contact";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_BASE_URL || "https://sevenhillsandgrill.com";
@@ -178,7 +179,7 @@ export default function AreasPage() {
               location.
             </p>
             <a
-              href="tel:+15135554745"
+              href={BUSINESS_PHONE ? BUSINESS_PHONE_HREF : `mailto:${BUSINESS_EMAIL}`}
               className="inline-flex items-center gap-2 text-orange-500 font-semibold hover:text-orange-600 transition-colors"
             >
               <svg
@@ -194,7 +195,7 @@ export default function AreasPage() {
                   d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                 />
               </svg>
-              (513) 555-GRILL
+              {BUSINESS_PHONE || BUSINESS_EMAIL}
             </a>
           </div>
         </div>
