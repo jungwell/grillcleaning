@@ -1,10 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
 import { dbAll, Booking, Service } from "@/lib/db";
 import { sendBookingReminder } from "@/lib/email";
 import { logActivity } from "@/lib/logger";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     // Find bookings for tomorrow that haven't had reminders sent
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -34,7 +38,8 @@ export async function POST() {
       } as Service;
 
       try {
-        await sendBookingReminder(booking, service);
+        const status = await sendBookingReminder(booking, service);
+        if (status !== "sent") continue;
         sent++;
 
         await logActivity(

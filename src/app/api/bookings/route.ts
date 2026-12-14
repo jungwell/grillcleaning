@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbAll, dbGet, dbRun, Booking, Service } from "@/lib/db";
 import { logActivity } from "@/lib/logger";
-import { sendBookingConfirmation } from "@/lib/email";
+import { sendBookingConfirmation, sendOwnerBookingAlert } from "@/lib/email";
+import { requireAdmin } from "@/lib/auth";
 import { v4 as uuidv4 } from "uuid";
 
 export async function GET(request: NextRequest) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
 
@@ -92,13 +96,12 @@ export async function POST(request: NextRequest) {
     }
 
     const id = `bk_${uuidv4().split("-")[0]}`;
-    const paymentToken = uuidv4();
 
     await dbRun(
       `INSERT INTO bookings (id, customer_name, customer_email, customer_phone,
         customer_address, customer_city, customer_state, customer_zip,
-        service_id, booking_date, booking_time, notes, total_cents, payment_token)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        service_id, booking_date, booking_time, notes, total_cents)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         customer_name,
@@ -113,7 +116,6 @@ export async function POST(request: NextRequest) {
         booking_time,
         notes || null,
         service.price_cents,
-        paymentToken,
       ]
     );
 
@@ -132,14 +134,19 @@ export async function POST(request: NextRequest) {
       console.error("[API] Activity log failed:", logErr);
     }
 
-    // Send confirmation email (non-critical, don't let it fail the booking)
+    // Emails are non-critical: a delivery problem must not fail the booking
+    try {
+      await sendOwnerBookingAlert(booking!, service);
+    } catch (emailErr) {
+      console.error("[API] Owner alert failed:", emailErr);
+    }
     try {
       await sendBookingConfirmation(booking!, service);
     } catch (emailErr) {
-      console.error("[API] Email send failed:", emailErr);
+      console.error("[API] Confirmation email failed:", emailErr);
     }
 
-    return NextResponse.json(booking, { status: 201 });
+    return NextResponse.json({ id, booking_date, booking_time }, { status: 201 });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[API] POST /api/bookings error:", message, err);

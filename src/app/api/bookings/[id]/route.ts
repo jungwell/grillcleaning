@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbGet, dbRun, Booking } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const { id } = await params;
     const booking = await dbGet(
       `SELECT b.*, s.name as service_name,
@@ -33,6 +37,9 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const { id } = await params;
     const body = await request.json();
 
@@ -80,10 +87,13 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const denied = requireAdmin(request);
+    if (denied) return denied;
+
     const { id } = await params;
 
     const existing = await dbGet("SELECT * FROM bookings WHERE id = ?", [id]);

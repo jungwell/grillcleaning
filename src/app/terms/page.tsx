@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BUSINESS_PHONE, BUSINESS_PHONE_HREF } from "@/lib/contact";
 
 const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://sevenhillsandgrill.com";
 const OG_IMAGE = `${SITE_URL}/api/og?title=${encodeURIComponent("Terms of Service")}&subtitle=${encodeURIComponent("Seven Hills and Grill")}`;
@@ -70,11 +71,15 @@ export default function TermsPage() {
             Questions about these terms? Reach us at{" "}
             <a href="mailto:info@sevenhillsandgrill.com" className="text-orange-500 hover:text-orange-600">
               info@sevenhillsandgrill.com
-            </a>{" "}
-            or call{" "}
-            <a href="tel:+15135554745" className="text-orange-500 hover:text-orange-600">
-              (513) 555-GRILL
             </a>
+            {BUSINESS_PHONE && (
+              <>
+                {" "}or call{" "}
+                <a href={BUSINESS_PHONE_HREF} className="text-orange-500 hover:text-orange-600">
+                  {BUSINESS_PHONE}
+                </a>
+              </>
+            )}
             .
           </p>
         </div>

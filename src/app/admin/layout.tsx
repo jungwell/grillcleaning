@@ -11,6 +11,12 @@ const adminNav = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const onLoginPage = pathname === "/admin/login";
+
+  const handleSignOut = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    window.location.assign("/admin/login");
+  };
 
   return (
     <div className="min-h-[80vh] bg-gray-100">
@@ -19,6 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-12">
             <span className="text-sm font-semibold text-gray-300">Admin Panel</span>
+            {!onLoginPage && (
             <nav className="flex gap-1">
               {adminNav.map((item) => (
                 <Link
@@ -33,7 +40,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   {item.label}
                 </Link>
               ))}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="px-3 py-1.5 rounded text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-700 transition-colors"
+              >
+                Sign out
+              </button>
             </nav>
+            )}
           </div>
         </div>
       </div>
